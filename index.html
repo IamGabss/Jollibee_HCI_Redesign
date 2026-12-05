@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Jollibee Order Redesign - HCI Prototype</title>
+    <style>
+        :root {
+            --red: #d6001c;
+            --dk: #9c0014;
+            --yel: #ffc629;
+            --ink: #231815;
+            --mut: #5f5651;
+            --bg: #fff8f0;
+            --line: #eadfd3;
+            --ok: #14733f;
+            --warn: #8a4b00
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            font: 16px/1.45 "Trebuchet MS", Verdana, sans-serif;
+            color: var(--ink);
+            background: var(--bg)
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit;
+            color: inherit
+        }
+
+        button {
+            cursor: pointer
+        }
+
+        :focus-visible {
+            outline: 3px solid #0b57d0;
+            outline-offset: 2px
+        }
+
+        header {
+            background: var(--red);
+            color: #fff;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 5
+        }
+
+        header h1 {
+            font-size: 1.2rem;
+            margin: 0;
+            flex: 1
+        }
+
+        header small {
+            font-weight: 400;
+            opacity: .9
+        }
+
+        .btn {
+            border: 2px solid var(--red);
+            border-radius: 999px;
+            padding: 9px 18px;
+            font-weight: 700;
+            background: var(--red);
+            color: #fff
+        }
+
+        .btn:disabled {
+            background: #d9d2cc;
+            border-color: #d9d2cc;
+            color: #4d4540;
+            cursor: not-allowed
+        }
+
+        .btn.sec {
+            background: #fff;
+            color: var(--red)
+        }
+
+        .btn.ghost {
+            background: none;
+            border-color: transparent;
+            color: var(--dk);
+            padding: 8px 10px
+        }
+
+        header .btn {
+            background: #fff;
+            color: var(--red);
+            border-color: #fff
+        }
+
+        main {
+            max-width: 1100px;
+            margin: auto;
+            padding: 14px
+        }
+
+        .bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 12px
+        }
+
+        .seg {
+            display: flex;
+            border: 2px solid var(--red);
+            border-radius: 999px;
+            overflow: hidden
+        }
+
+        .seg button {
+            border: 0;
+            background: #fff;
+            padding: 8px 16px;
+            font-weight: 700;
+            color: var(--red)
+        }
+
+        .seg .on {
+            background: var(--red);
+            color: #fff
+        }
+
+        select,
+        input[type=search],
+        input[type=number],
+        input[type=text] {
+            border: 2px solid var(--line);
+            border-radius: 10px;
+            padding: 8px 10px;
+            background: #fff
+        }
+
+        .steps {
+            display: flex;
+            gap: 6px;
+            list-style: none;
+            margin: 0 0 0 auto;
+            padding: 0;
+            font-size: .9rem
+        }
+
+        .steps li {
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: #efe6dc;
+            color: var(--mut)
+        }
+
+        .steps .cur {
+            background: var(--ink);
+            color: #fff;
+            font-weight: 700
+        }
+
+        .steps .done {
+            background: #d7efe0;
+            color: var(--ok)
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 16px;
+            align-items: start
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 14px
+        }
+
+        #cart {
+            position: sticky;
+            top: 64px
+        }
+
+        .ai {
+            border: 2px solid var(--yel);
+            background: #fffbea;
+            margin-bottom: 14px
+        }
+
+        .ai h2 {
+            margin: 0 0 4px;
+            font-size: 1.1rem
+        }
+
+        .mut {
+            color: var(--mut);
+            font-size: .9rem;
+            margin: 0 0 8px
+        }
+
+        .frm {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: end
+        }
+
+        .frm label {
+            display: flex;
+            flex-direction: column;
+            font-size: .85rem;
+            font-weight: 700;
+            gap: 2px
+        }
+
+        .pill {
+            display: inline-block;
+            background: var(--ink);
+            color: #fff;
+            border-radius: 6px;
+            padding: 1px 8px;
+            font-size: .78rem;
+            font-weight: 700
+        }
+
+        .res {
+            margin-top: 12px;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px
+        }
+
+        .bar2 {
+            height: 8px;
+            background: #eee;
+            border-radius: 9px;
+            overflow: hidden;
+            width: 140px;
+            display: inline-block;
+            vertical-align: middle
+        }
+
+        .bar2 i {
+            display: block;
+            height: 100%;
+            background: var(--ok)
+        }
+
+        .bar2.lo i {
+            background: #c77700
+        }
+
+        .warn {
+            background: #fff1d6;
+            border-left: 5px solid #c77700;
+            padding: 8px 10px;
+            border-radius: 6px;
+            color: var(--warn);
+            margin: 8px 0
+        }
+
+        .err {
+            background: #fde7e7;
+            border-left: 5px solid var(--red);
+            padding: 8px 10px;
+            border-radius: 6px;
+            margin: 8px 0
+        }
+
+        .load {
+            padding: 10px;
+            animation: p 1s infinite alternate
+        }
+
+        @keyframes p {
+            to {
+                opacity: .4
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            .load {
+                animation: none
+            }
+        }
+
+        .tools {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 10px
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px
+        }
+
+        .chip {
+            border: 2px solid var(--line);
+            background: #fff;
+            border-radius: 999px;
+            padding: 5px 14px;
+            font-weight: 700
+        }
+
+        .chip[aria-pressed=true] {
+            background: var(--red);
+            border-color: var(--red);
+            color: #fff
+        }
+
+        .menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 12px
+        }
+
+        .item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px
+        }
+
+        .item h3 {
+            font-size: 1rem;
+            margin: 0;
+            min-height: 2.6em
+        }
+
+        .item p {
+            margin: 0;
+            color: var(--mut);
+            font-size: .88rem;
+            min-height: 2.6em
+        }
+
+        .ph {
+            height: 84px;
+            border-radius: 10px;
+            background: #ffe9b8;
+            display: grid;
+            place-items: center;
+            font-size: 2.4rem
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px
+        }
+
+        .line {
+            display: flex;
+            gap: 8px;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--line);
+            font-size: .92rem
+        }
+
+        .qty {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px
+        }
+
+        .qty button {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid var(--red);
+            background: #fff;
+            color: var(--red);
+            font-weight: 700
+        }
+
+        .pr {
+            background: #f6f1ea;
+            border-radius: 10px;
+            padding: 8px 10px;
+            margin: 10px 0;
+            font-size: .88rem
+        }
+
+        .pr ul {
+            list-style: none;
+            padding: 0;
+            margin: 4px 0
+        }
+
+        .pr li {
+            margin: 4px 0
+        }
+
+        .pr .btn.ghost {
+            padding: 2px 8px;
+            font-size: .85rem
+        }
+
+        .ok {
+            color: var(--ok)
+        }
+
+        .no {
+            color: var(--dk)
+        }
+
+        dialog {
+            border: 0;
+            border-radius: 16px;
+            padding: 18px;
+            max-width: 520px;
+            width: calc(100% - 24px)
+        }
+
+        dialog::backdrop {
+            background: #0008
+        }
+
+        dialog h2 {
+            margin: 0 0 6px
+        }
+
+        .opt {
+            display: flex;
+            gap: 8px;
+            padding: 6px 0
+        }
+
+        .opt span {
+            margin-left: auto
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            border: 2px solid var(--line);
+            border-radius: 10px;
+            padding: 8px
+        }
+
+        #toast {
+            position: fixed;
+            left: 50%;
+            bottom: 16px;
+            transform: translateX(-50%);
+            background: var(--ink);
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 12px;
+            z-index: 20
+        }
+
+        #toast button {
+            background: none;
+            border: 0;
+            color: var(--yel);
+            font-weight: 700;
+            text-decoration: underline;
+            margin-left: 10px
+        }
+
+        @media(max-width:820px) {
+            .grid {
+                grid-template-columns: 1fr
+            }
+
+            #cart {
+                position: static
+            }
+
+            .steps {
+                margin: 0
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Jollibee Order <small>Redesign prototype (HCI)</small></h1><button class="btn"
+            onclick="document.getElementById('cart').scrollIntoView()">Your order (<span id="cc">0</span>)</button>
+    </header>
+    <main>
+        <div class="bar">
+            <div class="seg" role="group" aria-label="Service type"><button data-m="Delivery" class="on"
+                    aria-pressed="true">Delivery</button><button data-m="Pick-up" aria-pressed="false">Pick-up</button>
+            </div>
+            <label>Area <select id="area">
+                    <option>Las Piñas</option>
+                    <option>Manila</option>
+                    <option>Quezon City</option>
+                    <option>Cebu</option>
+                    <option>Davao</option>
+                </select></label>
+            <ol class="steps" id="steps" aria-label="Progress"></ol>
+        </div>
+        <div class="grid">
+            <div>
+                <section class="card ai" aria-labelledby="aih">
+                    <h2 id="aih"><span class="pill">AI</span> Help me choose</h2>
+                    <p class="mut">Tell us who is eating. We suggest a combo you can accept, edit, or ignore.</p>
+                    <div class="frm">
+                        <label>People<input id="np" type="number" min="1" max="10" value="3"></label>
+                        <label>Budget (₱)<input id="nb" type="number" min="100" step="50" value="800"></label>
+                        <label>Meal<select id="nt">
+                                <option>Breakfast</option>
+                                <option>Lunch / Dinner</option>
+                            </select></label>
+                        <button class="btn" id="go">Suggest a combo</button>
+                        <label>Demo state <select id="st">
+                                <option value="n">Normal</option>
+                                <option value="l">Low confidence</option>
+                                <option value="f">AI failure</option>
+                            </select></label>
+                    </div>
+                    <div id="aires" aria-live="polite"></div>
+                </section>
+                <div class="tools"><input id="q" type="search" placeholder="Search the menu (spicy, family, pie...)"
+                        aria-label="Search the menu">
+                    <div id="chips" class="chips"></div>
+                </div>
+                <div id="menu" class="menu"></div>
+                <p class="mut" style="margin-top:14px">Prices come from the Jollibee and foodpanda.</p>
+            </div>
+            <aside id="cart" class="card" aria-label="Your order"></aside>
+        </div>
+    </main>
+    <dialog id="dlg"></dialog>
+    <div id="toast" role="status" aria-live="polite" hidden></div>
+    <script>
+        const M = [
+            { id: 1, n: 'Breakfast Chickenjoy New Spicy w/ Drink', p: 229, c: 'Breakfast', s: 1, d: 'Spicy Chickenjoy with rice, gravy and a drink.', o: [['Large drink', 15]] },
+            { id: 2, n: '1-pc Chickenjoy w/ Mashed Potato', p: 212, c: 'Chickenjoy', s: 1, d: 'Crispy, juicy Chickenjoy with mashed potato.', o: [['Make it spicy', 10]] },
+            { id: 3, n: '1-pc Spicy Chickenjoy w/ Mashed Potato', p: 220, c: 'Chickenjoy', s: 1, d: 'The spicy Chickenjoy with mashed potato.' },
+            { id: 4, n: '1-pc Chickenjoy w/ Mashed Potato & Drink', p: 231, c: 'Chickenjoy', s: 1, d: 'Chickenjoy, mashed potato and a drink.', o: [['Make it spicy', 10], ['Large drink', 15]] },
+            { id: 5, n: 'Super Meal A w/ Large Drink', p: 245, c: 'Meals', s: 1, d: 'Burger, Chickenjoy, spaghetti, rice and a large drink.' },
+            { id: 6, n: '4-pc Chickenjoy Family Box', p: 411, c: 'Family', s: 3, d: 'Four pieces of Chickenjoy to share.' },
+            { id: 7, n: '6-pc Chickenjoy Solo', p: 578, c: 'Family', s: 4, d: 'Six pieces of Chickenjoy in a bucket.' },
+            { id: 8, n: 'Jolly Spaghetti Family Pan', p: 375, c: 'Family', s: 3, d: 'Sweet-style spaghetti in a family pan.' },
+            { id: 9, n: 'Palabok Family Pan', p: 701, c: 'Family', s: 5, d: 'Palabok topped with egg and toppings.' },
+            { id: 10, n: 'Burger Steak Family Savers', p: 388, c: 'Family', s: 3, d: '3 1-pc Burger Steak and 3 Peach Mango Pies.' },
+            { id: 11, n: 'Peach Mango Pie 6 To-Go', p: 370, c: 'Desserts', s: 3, d: 'Six crispy Peach Mango Pies.' },
+            { id: 12, n: 'Jolly Charm: 1-pc Spicy Chickenjoy', p: 410, c: 'New', s: 1, d: 'New Jolly Charm collection meal.' }];
+        const E = { Breakfast: '🍳', Chickenjoy: '🍗', Meals: '🍱', Family: '👨‍👩‍👧', Desserts: '🥧', New: '✨' };
+        const $ = s => document.querySelector(s), pe = n => '₱' + n.toLocaleString();
+        const cats = ['All', ...new Set(M.map(i => i.c))];
+        let cat = 'All', q = '', cart = [], mode = 'Delivery', promo = false, alt = 0, last = null, tt;
+        const tot = () => cart.reduce((s, l) => s + l.p * l.q, 0), snap = () => JSON.stringify({ cart, promo });
+        function restore(s) { ({ cart, promo } = JSON.parse(s)); draw() }
+        function toast(m, fn) { const t = $('#toast'); t.innerHTML = m + (fn ? '<button id="u">Undo</button>' : ''); t.hidden = false; if (fn) $('#u').onclick = () => { fn(); t.hidden = true }; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 6000) }
+        function put(id, o = [], qty = 1, ai = false) { const it = M.find(i => i.id === id), ex = o.map(k => it.o[k][0]).join(', '), p = it.p + o.reduce((s, k) => s + it.o[k][1], 0), k = id + '|' + ex, f = cart.find(l => l.k === k); f ? f.q += qty : cart.push({ k, id, n: it.n, ex, p, q: qty, ai }) }
+        function add(id, o, qty) { const s = snap(); put(id, o, qty); draw(); toast('Added ' + M.find(i => i.id === id).n, () => restore(s)) }
+        function chg(k, d) { const s = snap(), l = cart.find(x => x.k === k); l.q += d; if (l.q < 1) cart = cart.filter(x => x !== l); draw(); if (d < 0 && !cart.includes(l)) toast('Removed ' + l.n, () => restore(s)) }
+        function del(k) { const s = snap(), l = cart.find(x => x.k === k); cart = cart.filter(x => x !== l); draw(); toast('Removed ' + l.n, () => restore(s)) }
+        function checks() { return [[mode === 'Pick-up', 'Pick-up, dine-in or drive-thru only (not delivery)', 'sw'], [$('#area').value !== 'Davao', 'Luzon and Visayas stores only'], [cart.some(l => l.id === 5), 'Cart has Super Meal A w/ Large Drink', 'add']] }
+        function draw() {
+            $('#chips').innerHTML = cats.map(c => `<button class="chip" aria-pressed="${c === cat}" onclick="cat='${c}';draw()">${c}</button>`).join('');
+            const L = M.filter(i => (cat === 'All' || i.c === cat) && (i.n + i.d).toLowerCase().includes(q));
+            $('#menu').innerHTML = L.length ? L.map(i => `<article class="card item"><div class="ph" aria-hidden="true">${E[i.c]}</div><h3>${i.n}</h3><p>${i.d}</p><div class="row"><b>${pe(i.p)}</b><small class="mut">${i.o ? 'customizable' : ''}</small></div><div class="row"><button class="btn ghost" onclick="openItem(${i.id})">Details</button><button class="btn" onclick="add(${i.id})">Add</button></div></article>`).join('') : `<div class="card" style="grid-column:1/-1"><b>No matches for "${q}".</b><p class="mut">Try a shorter word, or <button class="btn ghost" onclick="q='';$('#q').value='';cat='All';draw()">clear the search</button>.</p></div>`;
+            const c = checks(); if (promo && !c.every(x => x[0])) promo = false;
+            const n = cart.reduce((s, l) => s + l.q, 0); $('#cc').textContent = n;
+            $('#cart').innerHTML = `<h2 style="margin:0 0 4px">Your order</h2><p class="mut">${mode} · ${$('#area').value}</p>` + (cart.length ? cart.map(l => `<div class="line"><div><b>${l.n}</b>${l.ai ? ' <span class="pill">AI</span>' : ''}<br><small class="mut">${l.ex || 'No add-ons'}</small><br><span class="qty"><button aria-label="Decrease ${l.n}" onclick="chg('${l.k}',-1)">−</button><b>${l.q}</b><button aria-label="Increase ${l.n}" onclick="chg('${l.k}',1)">+</button></span> <button class="btn ghost" onclick="del('${l.k}')">Remove</button></div><b>${pe(l.p * l.q)}</b></div>`).join('') + (promo ? '<div class="line"><div><b>FREE Coca-Cola Color-Changing Cup</b><br><small class="mut">Assorted designs, given at random</small></div><b>₱0</b></div>' : '') : '<p class="mut">Your order is empty. Add a meal, or try Help me choose.</p>') +
+                `<div class="pr"><b>Promo: Free Coke cup</b><ul>${c.map(x => `<li class="${x[0] ? 'ok' : 'no'}">${x[0] ? '✓' : '✗'} ${x[1]}${x[2] === 'sw' && !x[0] ? ` <button class="btn ghost" onclick="setMode('Pick-up')">Switch to pick-up</button>` : ''}${x[2] === 'add' && !x[0] ? ' <button class="btn ghost" onclick="add(5)">Add Super Meal A</button>' : ''}</li>`).join('')}</ul><button class="btn sec" ${c.every(x => x[0]) && !promo ? '' : 'disabled'} onclick="promo=true;draw();toast('Promo applied')">${promo ? 'Promo applied' : 'Apply promo'}</button></div>
+ <div class="row"><b>Total</b><b>${pe(tot())}</b></div><p class="mut">Delivery fee and final prices are set by the partner app.</p>
+ <button class="btn" style="width:100%" ${cart.length ? '' : 'disabled'} onclick="hand()">Continue to partner app</button>${cart.length ? '' : '<p class="mut">Add an item to continue.</p>'}`;
+            const st = document.querySelector('dialog[open]') ? 2 : cart.length ? 1 : 0;
+            $('#steps').innerHTML = ['Choose', 'Review', 'Hand off'].map((s, i) => `<li class="${i < st ? 'done' : i === st ? 'cur' : ''}">${i + 1}. ${s}</li>`).join('')
+        }
+        function setMode(m) { mode = m; document.querySelectorAll('.seg button').forEach(b => { b.classList.toggle('on', b.dataset.m === m); b.setAttribute('aria-pressed', b.dataset.m === m) }); draw() }
+        function openItem(id) {
+            const i = M.find(x => x.id === id), d = $('#dlg');
+            d.innerHTML = `<h2>${i.n}</h2><p>${i.d}</p><p><b>${pe(i.p)}</b> base price</p>${(i.o || []).map((o, k) => `<label class="opt"><input type="checkbox" value="${k}"> ${o[0]}<span>+${pe(o[1])}</span></label>`).join('') || '<p class="mut">No add-ons for this item.</p>'}<label>Quantity <input id="dq" type="number" min="1" max="20" value="1" style="width:5rem"></label><p>Total: <b id="dt">${pe(i.p)}</b></p><div class="row"><button class="btn sec" onclick="$('#dlg').close()">Cancel</button><button class="btn" id="da">Add to order</button></div>`;
+            const pick = () => [...d.querySelectorAll('input[type=checkbox]:checked')].map(x => +x.value), qn = () => Math.max(1, +$('#dq').value || 1);
+            d.onchange = d.oninput = () => $('#dt').textContent = pe((i.p + pick().reduce((s, k) => s + i.o[k][1], 0)) * qn());
+            $('#da').onclick = () => { add(id, pick(), qn()); d.close() }; d.showModal()
+        }
+        function hand() {
+            const d = $('#dlg'), t = ['My Jollibee order (' + mode + ', ' + $('#area').value + ')', ...cart.map(l => l.q + ' x ' + l.n + (l.ex ? ' [' + l.ex + ']' : '')), promo ? '1 x FREE Coke cup (promo)' : '', 'Total: ' + pe(tot())].filter(Boolean).join('\n');
+            d.innerHTML = `<h2>Almost there: finish in a partner app</h2><p>Jollibee online orders are completed in GrabFood or foodpanda. You will need to log in and ${mode === 'Delivery' ? 'set your delivery address' : 'switch to Pick-up before you pay'} there.</p><ol><li>Copy your order summary below.</li><li>Open a partner app.</li><li>Add the same items and check the final total.</li></ol><textarea id="sum" readonly aria-label="Order summary">${t}</textarea><div class="row" style="margin:8px 0"><button class="btn sec" id="cp">Copy summary</button><span id="cs" role="status"></span></div><div class="row"><button class="btn" onclick="window.open('https://www.foodpanda.ph','_blank','noopener')">Open foodpanda</button><button class="btn" onclick="window.open('https://food.grab.com/ph/en/','_blank','noopener')">Open GrabFood</button></div><div class="row" style="margin-top:8px"><button class="btn ghost" onclick="$('#dlg').close()">Back to my order</button></div>`;
+            $('#cp').onclick = () => { $('#sum').select(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => $('#cs').textContent = 'Copied ✓').catch(() => $('#cs').textContent = 'Select the text above and copy it manually.') };
+            d.onclose = draw; d.showModal(); draw()
+        }
+        /* AI: rule-based simulation of a recommender */
+        function build(n, t) {
+            const bf = t === 'Breakfast', pool = M.filter(i => i.id !== 5 && (i.c === 'Breakfast') === bf), so = pool.filter(i => i.s === 1).sort((a, b) => a.p - b.p), fa = pool.filter(i => i.s >= 3).sort((a, b) => a.p - b.p), v = [];
+            if (so[0]) v.push([{ i: so[0], q: n }]);
+            if (n >= 3 && fa.length) { const f = fa.find(x => x.s >= n) || fa[fa.length - 1]; v.push([{ i: f, q: Math.ceil(n / f.s) }]); const sp = fa.find(x => x.id === 8); if (sp && f.id !== 8) v.push([{ i: f, q: Math.ceil(n / f.s) }, { i: sp, q: 1 }]) }
+            if (so[1]) v.push([{ i: so[1], q: n }]); return v
+        }
+        function suggest() {
+            const n = Math.max(1, +$('#np').value || 1), b = +$('#nb').value || 0, t = $('#nt').value, st = $('#st').value, R = $('#aires');
+            R.innerHTML = '<div class="res load" role="status">Finding combos for ' + n + '...</div>';
+            setTimeout(() => {
+                if (st === 'f') { R.innerHTML = '<div class="res"><div class="err" role="alert"><b>Suggestions are unavailable right now.</b> Nothing was added to your order.</div><button class="btn" onclick="suggest()">Try again</button> <button class="btn sec" onclick="$(\'#q\').focus()">Browse the menu myself</button></div>'; return }
+                const v = build(n, t); if (!v.length) { R.innerHTML = '<div class="res"><div class="err" role="alert">No match for that meal time. Browse the menu instead.</div></div>'; return }
+                const c = v[alt % v.length], T = c.reduce((s, x) => s + x.i.p * x.q, 0); let cf = T <= b ? (b - T > b * .6 ? .7 : .9) : T <= b * 1.15 ? .55 : .35; if (st === 'l') cf = .45; last = { n, b, t, c, T, cf }; show()
+            }, 1100)
+        }
+        function show() {
+            const { n, b, t, c, T, cf } = last, lo = cf < .6;
+            $('#aires').innerHTML = `<div class="res"><span class="pill">AI suggestion</span> Confidence <b>${Math.round(cf * 100)}%</b> <span class="bar2 ${lo ? 'lo' : ''}"><i style="width:${cf * 100}%"></i></span>
+ ${lo ? '<div class="warn" role="alert"><b>Low confidence.</b> This is our closest match, so please check it or build your own order.</div>' : ''}
+ ${c.map((x, k) => `<div class="line"><span>${x.q} × ${x.i.n}</span><span><b>${pe(x.i.p * x.q)}</b> <button class="btn ghost" aria-label="Remove ${x.i.n} from suggestion" onclick="last.c.splice(${k},1);last.T=last.c.reduce((s,y)=>s+y.i.p*y.q,0);last.c.length?show():$('#aires').innerHTML='<p class=mut>Suggestion dismissed.</p>'">Remove</button></span></div>`).join('')}
+ <p><b>Total ${pe(T)}</b></p><p class="mut"><b>Why this?</b> For ${n} ${n > 1 ? 'people' : 'person'}, ${pe(b)} budget, ${t.toLowerCase()}: ${lo ? 'we are less sure about this match, so check the items before adding.' : T <= b ? 'fits your budget with ' + pe(b - T) + ' to spare.' : 'over your budget by ' + pe(T - b) + '.'} Based only on what you entered here.</p>
+ <button class="btn" onclick="acc()">Add all to order</button> <button class="btn sec" onclick="alt++;suggest()">Try another</button> <button class="btn ghost" onclick="$('#aires').innerHTML=''">Dismiss</button></div>`}
+        function acc() { const s = snap(); last.c.forEach(x => put(x.i.id, [], x.q, true)); draw(); $('#aires').innerHTML = ''; toast('Added AI suggestion to your order', () => restore(s)) }
+        document.querySelectorAll('.seg button').forEach(b => b.onclick = () => setMode(b.dataset.m));
+        $('#q').oninput = e => { q = e.target.value.toLowerCase(); draw() }; $('#area').onchange = draw; $('#go').onclick = () => { alt = 0; suggest() };
+        $('#nt').value = new Date().getHours() < 11 ? 'Breakfast' : 'Lunch / Dinner'; draw();
+    </script>
+</body>
+
+</html>
